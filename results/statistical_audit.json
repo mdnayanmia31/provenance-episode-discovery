@@ -1,0 +1,489 @@
+[
+  {
+    "motif": "M1",
+    "metric": "recov_15",
+    "left": [
+      "Arch-A",
+      "OllivierRicci"
+    ],
+    "right": [
+      "Arch-A",
+      "CausalBackwardBFS"
+    ],
+    "test": "McNemar exact",
+    "n": 200,
+    "left_only": 130,
+    "right_only": 0,
+    "delta": 0.65,
+    "ci95": [
+      0.585,
+      0.715
+    ],
+    "p": 1.4693679385278594e-39,
+    "left_wilson": [
+      0.5816346433604008,
+      0.7127117587264192
+    ],
+    "right_wilson": [
+      0.0,
+      0.018845326377266575
+    ],
+    "p_holm": 1.6163047323806453e-38
+  },
+  {
+    "motif": "M1",
+    "metric": "recov_15",
+    "left": [
+      "Arch-A",
+      "OllivierRicci"
+    ],
+    "right": [
+      "Arch-A",
+      "VersionedHubIDF"
+    ],
+    "test": "McNemar exact",
+    "n": 200,
+    "left_only": 130,
+    "right_only": 0,
+    "delta": 0.65,
+    "ci95": [
+      0.585,
+      0.715
+    ],
+    "p": 1.4693679385278594e-39,
+    "left_wilson": [
+      0.5816346433604008,
+      0.7127117587264192
+    ],
+    "right_wilson": [
+      0.0,
+      0.018845326377266575
+    ],
+    "p_holm": 1.6163047323806453e-38
+  },
+  {
+    "motif": "M1",
+    "metric": "recov_15",
+    "left": [
+      "Arch-A",
+      "OllivierRicci"
+    ],
+    "right": [
+      "Arch-A",
+      "OllivierRicciAlpha0"
+    ],
+    "test": "McNemar exact",
+    "n": 200,
+    "left_only": 0,
+    "right_only": 8,
+    "delta": -0.04,
+    "ci95": [
+      -0.07,
+      -0.015
+    ],
+    "p": 0.0078125,
+    "left_wilson": [
+      0.5816346433604008,
+      0.7127117587264192
+    ],
+    "right_wilson": [
+      0.6228282243374196,
+      0.7500105516392191
+    ],
+    "p_holm": 0.0078125
+  },
+  {
+    "motif": "M1",
+    "metric": "recov_15",
+    "left": [
+      "Arch-A",
+      "OllivierRicci"
+    ],
+    "right": [
+      "Arch-A",
+      "FormanRicciF2"
+    ],
+    "test": "McNemar exact",
+    "n": 200,
+    "left_only": 130,
+    "right_only": 0,
+    "delta": 0.65,
+    "ci95": [
+      0.585,
+      0.715
+    ],
+    "p": 1.4693679385278594e-39,
+    "left_wilson": [
+      0.5816346433604008,
+      0.7127117587264192
+    ],
+    "right_wilson": [
+      0.0,
+      0.018845326377266575
+    ],
+    "p_holm": 1.6163047323806453e-38
+  },
+  {
+    "motif": "M2",
+    "metric": "recov_15",
+    "left": [
+      "Arch-A",
+      "VersionedHubIDF"
+    ],
+    "right": [
+      "Arch-A",
+      "OllivierRicci"
+    ],
+    "test": "McNemar exact",
+    "n": 200,
+    "left_only": 108,
+    "right_only": 0,
+    "delta": 0.54,
+    "ci95": [
+      0.47,
+      0.61
+    ],
+    "p": 6.162975822039155e-33,
+    "left_wilson": [
+      0.4708228918895333,
+      0.6076694820002854
+    ],
+    "right_wilson": [
+      0.0,
+      0.018845326377266575
+    ],
+    "p_holm": 3.697785493223493e-32
+  },
+  {
+    "motif": "M2",
+    "metric": "recov_15",
+    "left": [
+      "Arch-A",
+      "VersionedHubIDF"
+    ],
+    "right": [
+      "Arch-A",
+      "CausalBackwardBFS"
+    ],
+    "test": "McNemar exact",
+    "n": 200,
+    "left_only": 108,
+    "right_only": 0,
+    "delta": 0.54,
+    "ci95": [
+      0.47,
+      0.61
+    ],
+    "p": 6.162975822039155e-33,
+    "left_wilson": [
+      0.4708228918895333,
+      0.6076694820002854
+    ],
+    "right_wilson": [
+      0.0,
+      0.018845326377266575
+    ],
+    "p_holm": 3.697785493223493e-32
+  },
+  {
+    "motif": "M3",
+    "metric": "recov_15",
+    "left": [
+      "Arch-A",
+      "VersionedHubIDF"
+    ],
+    "right": [
+      "Arch-A",
+      "FixedTimeWindow"
+    ],
+    "test": "McNemar exact",
+    "n": 200,
+    "left_only": 200,
+    "right_only": 0,
+    "delta": 1.0,
+    "ci95": [
+      1.0,
+      1.0
+    ],
+    "p": 1.2446030555722283e-60,
+    "left_wilson": [
+      0.9811546736227335,
+      1.0
+    ],
+    "right_wilson": [
+      0.0,
+      0.018845326377266575
+    ],
+    "p_holm": 2.115825194472788e-59
+  },
+  {
+    "motif": "M4",
+    "metric": "recov_15",
+    "left": [
+      "Arch-A",
+      "VersionedHubIDF"
+    ],
+    "right": [
+      "Arch-A",
+      "NaiveLastWriter"
+    ],
+    "test": "McNemar exact",
+    "n": 200,
+    "left_only": 200,
+    "right_only": 0,
+    "delta": 1.0,
+    "ci95": [
+      1.0,
+      1.0
+    ],
+    "p": 1.2446030555722283e-60,
+    "left_wilson": [
+      0.9811546736227335,
+      1.0
+    ],
+    "right_wilson": [
+      0.0,
+      0.018845326377266575
+    ],
+    "p_holm": 2.115825194472788e-59
+  },
+  {
+    "motif": "B2",
+    "metric": "false_incl_15",
+    "left": [
+      "Arch-A",
+      "CausalBackwardBFS"
+    ],
+    "right": [
+      "Arch-A",
+      "VersionedHubIDF"
+    ],
+    "test": "McNemar exact",
+    "n": 200,
+    "left_only": 153,
+    "right_only": 0,
+    "delta": 0.765,
+    "ci95": [
+      0.705,
+      0.82
+    ],
+    "p": 1.7516230804060213e-46,
+    "left_wilson": [
+      0.7015863111723746,
+      0.8184256658476741
+    ],
+    "right_wilson": [
+      0.0,
+      0.018845326377266575
+    ],
+    "p_holm": 2.1019476964872256e-45
+  },
+  {
+    "motif": "M1",
+    "metric": "out_of_cone_15",
+    "left": [
+      "Arch-A",
+      "StaticBackwardBFS"
+    ],
+    "right": [
+      "Arch-A",
+      "CausalBackwardBFS"
+    ],
+    "test": "McNemar exact",
+    "n": 200,
+    "left_only": 200,
+    "right_only": 0,
+    "delta": 1.0,
+    "ci95": [
+      1.0,
+      1.0
+    ],
+    "p": 1.2446030555722283e-60,
+    "left_wilson": [
+      0.9811546736227335,
+      1.0
+    ],
+    "right_wilson": [
+      0.0,
+      0.018845326377266575
+    ],
+    "p_holm": 2.115825194472788e-59
+  },
+  {
+    "motif": "M1",
+    "metric": "recov_15",
+    "left": [
+      "Arch-B",
+      "CausalBetweenness"
+    ],
+    "right": [
+      "Arch-A",
+      "CausalBetweenness"
+    ],
+    "test": "McNemar exact",
+    "n": 200,
+    "left_only": 200,
+    "right_only": 0,
+    "delta": 1.0,
+    "ci95": [
+      1.0,
+      1.0
+    ],
+    "p": 1.2446030555722283e-60,
+    "left_wilson": [
+      0.9811546736227335,
+      1.0
+    ],
+    "right_wilson": [
+      0.0,
+      0.018845326377266575
+    ],
+    "p_holm": 2.115825194472788e-59
+  },
+  {
+    "motif": "M2",
+    "metric": "recov_15",
+    "left": [
+      "Arch-B",
+      "OllivierRicci"
+    ],
+    "right": [
+      "Arch-A",
+      "OllivierRicci"
+    ],
+    "test": "McNemar exact",
+    "n": 200,
+    "left_only": 200,
+    "right_only": 0,
+    "delta": 1.0,
+    "ci95": [
+      1.0,
+      1.0
+    ],
+    "p": 1.2446030555722283e-60,
+    "left_wilson": [
+      0.9811546736227335,
+      1.0
+    ],
+    "right_wilson": [
+      0.0,
+      0.018845326377266575
+    ],
+    "p_holm": 2.115825194472788e-59
+  },
+  {
+    "motif": "M2",
+    "metric": "recov_15",
+    "left": [
+      "Arch-C",
+      "OllivierRicci"
+    ],
+    "right": [
+      "Arch-B",
+      "OllivierRicci"
+    ],
+    "test": "McNemar exact",
+    "n": 200,
+    "left_only": 0,
+    "right_only": 50,
+    "delta": -0.25,
+    "ci95": [
+      -0.31,
+      -0.19
+    ],
+    "p": 1.7763568394002505e-15,
+    "left_wilson": [
+      0.6856590168795417,
+      0.8049183199318249
+    ],
+    "right_wilson": [
+      0.9811546736227335,
+      1.0
+    ],
+    "p_holm": 7.105427357601002e-15
+  },
+  {
+    "motif": "M2",
+    "metric": "b_star",
+    "left": [
+      "Arch-B",
+      "CausalBackwardBFS"
+    ],
+    "right": [
+      "Arch-A",
+      "CausalBackwardBFS"
+    ],
+    "test": "Wilcoxon signed rank",
+    "n": 200,
+    "delta": -36.5,
+    "ci95": [
+      -46.0,
+      -36.0
+    ],
+    "p": 5.507508816969892e-36,
+    "p_holm": 4.4060070535759134e-35
+  },
+  {
+    "motif": "M2",
+    "metric": "b_star",
+    "left": [
+      "Arch-B",
+      "OllivierRicci"
+    ],
+    "right": [
+      "Arch-A",
+      "OllivierRicci"
+    ],
+    "test": "Wilcoxon signed rank",
+    "n": 200,
+    "delta": -55.0,
+    "ci95": [
+      -57.0,
+      -54.0
+    ],
+    "p": 1.403601376149957e-34,
+    "p_holm": 9.825209633049699e-34
+  },
+  {
+    "motif": "M1",
+    "metric": "cpu_ms",
+    "left": [
+      "Arch-A",
+      "OllivierRicci"
+    ],
+    "right": [
+      "Arch-A",
+      "FormanRicciF2"
+    ],
+    "test": "Wilcoxon signed rank",
+    "n": 50,
+    "delta": 444.9017580002419,
+    "ci95": [
+      351.0078079998493,
+      456.1470222752064
+    ],
+    "p": 7.556929455863566e-10,
+    "p_holm": 2.2670788367590698e-09
+  },
+  {
+    "motif": "M1",
+    "metric": "cpu_ms",
+    "left": [
+      "Arch-A",
+      "OllivierRicci"
+    ],
+    "right": [
+      "Arch-A",
+      "VersionedHubIDF"
+    ],
+    "test": "Wilcoxon signed rank",
+    "n": 50,
+    "delta": 447.43258350013093,
+    "ci95": [
+      353.17150649984796,
+      458.7068220000674
+    ],
+    "p": 7.556929455863566e-10,
+    "p_holm": 2.2670788367590698e-09
+  }
+]

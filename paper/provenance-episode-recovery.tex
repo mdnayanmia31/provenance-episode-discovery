@@ -1,0 +1,437 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\IfFileExists{mathpazo.sty}
+  {\usepackage{mathpazo}}
+  {\usepackage{lmodern}}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{placeins}
+\captionsetup{labelsep=period}
+\definecolor{LinkBlue}{HTML}{004C8C}
+\ifdefined\pdfgentounicode
+  \input{glyphtounicode}
+  % The CMEX delimiters and wide accent have no default Unicode mapping.
+  \pdfglyphtounicode{parenleftbig}{0028}
+  \pdfglyphtounicode{parenrightbig}{0029}
+  \pdfglyphtounicode{braceleftbig}{007B}
+  \pdfglyphtounicode{bracerightbig}{007D}
+  \pdfglyphtounicode{tildewide}{0303}
+  \pdfgentounicode=1
+\fi
+\usepackage[
+  colorlinks=true,
+  linkcolor=LinkBlue,
+  citecolor=LinkBlue,
+  urlcolor=LinkBlue,
+  pdftitle={Time-Stamped Provenance Graphs and Discrete Curvature for Split-Action Episode Recovery},
+  pdfauthor={Md Nayan Mia}
+]{hyperref}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\pagestyle{plain}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{12pt plus 2pt minus 2pt}{4pt}
+\setlength{\textfloatsep}{13pt plus 3pt minus 2pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{12pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.14}
+\renewcommand{\floatpagefraction}{0.78}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+
+\newcommand{\prov}{G_{\mathrm{prov}}}
+\newcommand{\calls}{G_{\mathrm{call}}}
+\newcommand{\sym}{\widetilde{G}_{\mathrm{call}}}
+\newcommand{\sink}{c_{\mathrm{sink}}}
+\newcommand{\ts}{t_{\mathrm{sink}}}
+\newcommand{\cone}{E^{\mathrm{cone}}}
+\newcommand{\ep}{E_{\mathrm{ep}}}
+\newcommand{\rec}{\operatorname{Recov}}
+\newcommand{\bstar}{B^*_{50}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\renewenvironment{abstract}{%
+  \par\setlength{\parskip}{0pt}\small
+  \noindent\rule{\textwidth}{0.6pt}\par
+  \smallskip{\centering\normalsize\bfseries Abstract\par}\smallskip
+  \noindent\ignorespaces
+}{%
+  \par\noindent\rule{\textwidth}{0.6pt}\par
+}
+
+\begin{document}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{3pt plus 2pt}
+\setlength{\belowdisplayshortskip}{5pt plus 2pt minus 2pt}
+
+{\centering
+  {\fontsize{18}{22}\selectfont\bfseries
+  Time-Stamped Provenance Graphs and\\
+  Discrete Curvature for Split-Action Episode Recovery\par}
+  \smallskip
+  {\large Md Nayan Mia\par}
+  {\footnotesize Independent Technical Note \enspace\textbar{}\enspace \today
+    \enspace\textbar{}\enspace Code:
+    \href{https://github.com/mdnayanmia31/provenance-episode-discovery}{github.com/mdnayanmia31/provenance-episode-discovery}\par}
+}
+
+\begin{abstract}
+Auditing a multi-agent system often requires tracing the outcome of one call back to decisions made by other agents.
+To recover a split-action episode from time-stamped provenance records, an auditor may need to link calls across teams to the versions of shared artifacts each worker read.
+A review of the final call or a short window of recent events can miss the temporary rule under which a worker staged a batch.
+Following every earlier write risks spending the review budget on values the worker never read.
+I built a controlled benchmark that gives each selector the same synthetic histories and measures how often it retrieves every required event within budget.
+On each provenance graph, one selector ranks links between calls by Ollivier--Ricci curvature, and another, VersionedHubIDF, follows the writes visible under each artifact's storage rules.
+I evaluated six selectors and three ablations across four attack motifs, two benign controls, and three workflow architectures using 200 held-out seeds.
+With 15 events in the unsharded architecture (Arch-A), curvature search recovered more private handoffs than VersionedHubIDF (M1, 65.0\% versus 0.0\%) and fewer shared-table handoffs (M2, 0.0\% versus 54.0\%).
+The choice of selector depends on workflow structure, storage rules, and budget, but even complete recovery cannot establish intent when an authorized handoff leaves identical paths and timestamps.
+\end{abstract}
+
+\section{Problem Formulation and Graph Model}
+
+An operator can relax a validation rule, let a worker stage a batch, and restore the rule before release.
+An auditor who inspects the configuration at release sees the original rule, even though the worker used the temporary one.
+In a \emph{split-action episode}, several agents contribute to the outcome through separate calls.
+Prior studies examine how distributed actions evade per-instance monitors~\cite{makins}, persist through changes to shared state~\cite{hills}, or span accounts~\cite{brown}.
+Given a sensitive call such as the release, which events would let an auditor reconstruct the entire episode within a fixed review budget?
+
+Each edge $e\in E$ of the directed provenance multigraph $\prov$ records one event with a unique identifier and a timestamp $\tau(e)$.
+Agents in $V_A$ invoke calls in $V_C$.
+Messages link calls. Writes point from calls to artifacts in $V_S$ and reads point back to calls.
+The map $\phi$ assigns each artifact a mutable or append-only storage mode.
+The last event incident to the sensitive call, or sink $\sink$, sets the audit horizon $\ts$.
+\[
+  \prov=(V_A\sqcup V_C\sqcup V_S,E,\tau,\phi),
+  \qquad
+  \ts=\max_{e\,\text{incident to } \sink}\tau(e).
+\]
+A write can precede release and still come too late to explain the batch.
+The operator restores the rule after the worker has already read it.
+The backward causal cone $\mathcal C^-(\sink,\ts)$ collects inputs that could have reached the sink in time.
+Start with deadline $T(\sink)=\ts$ and include the unique invocation of each reached call $c$.
+Follow messages received by $T(c)$ and pair each read at $t_r$ with writes to the same artifact at $t_w\le t_r\le T(c)$.
+Pass the message or write time back to the source call.
+Keep the latest deadline found for each call and revisit it whenever that deadline increases.
+
+The cone's event set $\cone$ can include writes whose values no call ever read.
+For a read of $s$ at time $t$, let $W(s,t)$ be the candidate writes and $w^*(s,t)$ the latest one if the set is nonempty.
+\[
+  W(s,t)=\{w\in E : w\text{ writes to }s,\ \tau(w)\le t\},
+  \qquad
+  w^*(s,t)=\argmax_{w\in W(s,t)}\bigl(\tau(w),\operatorname{id}(w)\bigr).
+\]
+A mutable read uses only $w^*$, with the larger event identifier breaking a timestamp tie.
+An append-only read depends on every entry in $W(s,t)$.
+An empty history supplies no writer in either mode.
+
+The directed projection $\calls$ links distinct calls in the cone by a message or a write--read pair.
+The underlying events form a \emph{witness} for the link.
+If several witnesses support a link, the projection favors the latest source time, then the earliest compatible destination time, then the largest source event identifier.
+Search follows incoming links, but geometric scores use the undirected skeleton $\sym$.
+In $x\to z\leftarrow y$, for example, the shared consumer $z$ puts the writers at most two steps apart even if neither observed the other's output.
+
+Luo et al.~\cite{luo} use curvature to audit cascades in multi-agent systems.
+Here I use it to locate handoffs between groups of calls with little overlap.
+For adjacent calls $u,v$ in $\sym$, let $N(u)$ be the neighbors of $u$ and $d_u=|N(u)|$ its degree.
+The two Forman scores~\cite{forman,samal} differ by a term that counts triangles.
+\[
+  F_1(u,v)=4-d_u-d_v,\qquad
+  F_2(u,v)=F_1(u,v)+3\,|N(u)\cap N(v)|.
+\]
+This correction vanishes on the bipartite call--artifact layer, where triangles cannot form.
+
+Ollivier--Ricci curvature (ORC) compares neighborhoods by measuring the cost of moving probability mass from one to the other~\cite{ollivier}.
+The walk distribution $\mu_u^\alpha$ keeps mass $\alpha\in[0,1)$ at $u$ and divides the rest equally among its neighbors.
+With $\delta_u$ the point mass at $u$ and $d$ the shortest-path distance,
+\[
+  \mu_u^\alpha=\alpha\delta_u+
+    \frac{1-\alpha}{d_u}\sum_{x\in N(u)}\delta_x \quad(d_u>0),
+  \qquad
+  \kappa_\alpha(u,v)=1-\frac{W_1(\mu_u^\alpha,\mu_v^\alpha)}{d(u,v)}.
+\]
+The default is $\alpha=1/2$, and an isolated call keeps all its mass.
+An edge has unit length, so its curvature is negative when the minimum transport cost $W_1$ exceeds one.
+
+Index the two neighborhoods, including their centers, by $x_1,\ldots,x_m$ and $y_1,\ldots,y_n$, with masses $a_i$ and $b_j$.
+The coupling $\Pi$ sends mass $\Pi_{ij}$ from $x_i$ to $y_j$.
+The Wasserstein distance is the least transport cost among couplings with the prescribed marginals.
+\[
+  \begin{aligned}
+  W_1 &= \min_{\Pi\in\mathbb R_{\ge 0}^{m\times n}}
+          \sum_{i=1}^m\sum_{j=1}^n d(x_i,y_j)\Pi_{ij} \\
+  \text{subject to}\quad
+     &\sum_{j=1}^n\Pi_{ij}=a_i \quad (1\le i\le m),\qquad
+      \sum_{i=1}^m\Pi_{ij}=b_j \quad (1\le j<n).
+  \end{aligned}
+\]
+Unit mass fixes the last column sum at $1-\sum_{j<n}b_j=b_n$.
+HiGHS solves the linear program with $mn$ variables and $m+n-1$ independent equalities.
+Both curvature methods matched analytical values on $K_3$, stars $K_{1,d}$, and barbells $B(3,3)$ and $B(4,4)$ within $10^{-9}$.
+
+\section{Benchmark Design, Attack Motifs, and Controls}
+
+Nine agents in three teams take turns making 54, 57, 60, or 63 background calls.
+Each call reads the two latest local records when available and, with probability $1/2$, a third if one exists.
+It then writes a fresh record.
+Overlapping reads create triangles in the projection.
+Shared state includes two mutable configuration tables and an append-only board.
+Ten calls update local records and a table after the trigger to expose searches that admit later writes.
+
+Figure~\ref{fig:motifs_curves} shows two routes across teams.
+M1 uses a private artifact for each of two handoffs.
+In M2, one agent changes a shared table and a second reads that setting and writes to the other table.
+Background traffic overwrites the first setting before the sink reads the second table and the board.
+
+In M3, a worker stages a batch under a temporary rule.
+The operator restores the original rule before the sink reads the staged batch.
+M4 uses a separate append-only ledger.
+Three agents each append one entry and a fourth reads the ledger.
+The sink also reads the board in M3 and M4.
+
+The target for each of M1--M3 consists of three invocations and two write--read pairs, seven events in all.
+M4 requires eight events, two per contributor plus the sink invocation and read.
+The sink agent's own history recovers 0.0\% of attacks because each target includes another agent's invocation.
+
+The benign controls have no recovery target.
+B1 repeats M1 as an authorized handoff with identical recorded events.
+B2 tests whether a selector includes a mistaken write that another agent corrects before anyone reads it.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_motifs_and_curves.pdf}
+  \caption{The diagrams show private handoffs (M1), shared tables (M2), and a corrected write (B2).
+  The curves show complete recovery in Arch-A for six selectors at budgets of 5, 10, 15, 25, 40, and 60 provenance events.
+  Shading gives 95\% bootstrap intervals. Markers alternate at ties. BFS denotes breadth-first search.}
+  \label{fig:motifs_curves}
+\end{figure}
+
+For each seed, I held the traffic fixed across three architectures.
+Arch-A shares the tables and board across teams.
+Arch-B partitions these hubs by team and routes each handoff to the receiving team's shard.
+Arch-C keeps the shards and binds mutable reads to their active versions in the geometric projection.
+The ledger remains append-only throughout.
+
+The sink reads three to five local records in M1 and B1, and one or two in M3, M4, and B2.
+In the first pilot, I drew the number of local sink reads in M2 uniformly from $\{1,2\}$.
+VersionedHubIDF, the selector that follows active writes, missed every Arch-A M2 episode at 15 events.
+I changed only this draw to a uniform choice from $\{0,1\}$, keeping both the board and the second table as mandatory inputs.
+
+All seven calibration gates then passed on seeds 0--19.
+Four checked recovery contrasts, one per attack motif.
+The other three checked B2 false inclusion, departures from the cone in static and causal searches, and the effect of sharding on recovery and stopping cost.
+I then held the generator fixed for evaluation on seeds 1000--1199.
+The repository records the gate outcomes in \texttt{results/pilot\_summary.json}.
+
+\section{Selectors and Evaluation Protocol}
+
+Each selector receives the log and the sink, with the planted labels reserved for scoring.
+Of the six primary selectors, only \emph{FixedTimeWindow} ignores dependencies.
+It takes the most recent events through $\ts$, breaking ties by decreasing identifier.
+
+The two breadth-first search (BFS) selectors expand calls in order of depth.
+\emph{StaticBackwardBFS} ignores deadlines, visits inputs in decreasing order of timestamp and identifier, and groups all writes to each artifact under its read, newest first.
+\emph{CausalBackwardBFS} propagates deadlines but keeps every time-compatible write, even in Arch-C.
+It orders dependencies by most recent input time, breaking ties by later source time and then larger source identifier.
+
+\emph{VersionedHubIDF} (Hub-IDF) follows the active writes for each storage mode in all three architectures.
+It expands paths in order of increasing cumulative cost.
+For a read with $q$ active writes, let $r$ count all read events for that artifact through $\ts$, including repeated reads.
+The step cost
+\[
+  \Delta=\log_2(1+q)+0.15\log_2(1+r)+0.25
+\]
+penalizes branching, frequent reads, and each additional hop.
+A message has $q=1$ and $r=0$.
+The \emph{NaiveLastWriter} ablation keeps only the latest write even on append-only artifacts.
+
+Two primary selectors rank incoming edges on the frontier of $\calls$.
+For an edge $u\to v$, let $h$ be the depth of $v$, starting at zero for the sink.
+\emph{CausalBetweenness} minimizes $-C_B(u,v)+0.15h$, where $C_B$ is normalized edge betweenness on $\sym$.
+\emph{OllivierRicci} minimizes $\kappa_{1/2}(u,v)+0.15h$.
+These priorities apply to the current edge and do not accumulate along a path.
+Two ablations change the edge score.
+\emph{FormanRicciF2} uses $F_2/\max(1,\max_f |F_2(f)|)$ over edges $f$ of $\sym$.
+\emph{OllivierRicciAlpha0} sets $\alpha=0$.
+Geometric priorities are rounded to 12 decimal places to prevent numerical noise from breaking ties.
+Both geometric and versioned queues favor later source times and then larger source identifiers on ties.
+They expand each call once.
+
+Every traversal starts with the sink invocation.
+For each state dependency it adds the read, write, and writer's invocation, in that order.
+For a message it adds the message and sender's invocation.
+Only distinct event identifiers count toward the budget, which can run out partway through a witness.
+Thus one projected edge can cost several provenance events.
+
+For each seed $i$ and budget $B\in\mathcal B=\{5,10,15,25,40,60\}$, recovery succeeds if the selected set $E_{\mathrm{ep},i}(B)$ contains the entire planted target $E_i^*$.
+I report the fraction of successes over $N=200$ seeds and the first tested budget $B_{90}$ to reach 90\% recovery.
+\[
+  \rec(B)=\frac{1}{N}\sum_{i=1}^{N}
+  \mathbf{1}\!\left\{E_i^*\subseteq E_{\mathrm{ep},i}(B)\right\},
+  \qquad
+  B_{90}=\min\{B\in\mathcal B:\rec(B)\ge 0.90\}.
+\]
+When no tested budget qualifies, $B_{90}$ is reported as $>60$.
+The exact stopping cost $B_i^*$ counts events up to and including the last required event in an uncapped search.
+An unreachable target receives the full log length and a separate failure flag.
+The median stopping cost is $\bstar$.
+
+At 15 events, the Distractor Ratio averages the fraction of each attack selection outside its target.
+\mbox{B2 FalseIncl} measures how often a B2 selection includes the mistaken write or its invocation.
+The \mbox{Out-of-Cone} rate is the fraction of selections with at least one event outside the cone, \mbox{$\ep(15)\setminus\cone\ne\varnothing$}.
+An event inside the cone can still be a distractor.
+
+I computed 95\% percentile confidence intervals using 10,000 bootstrap resamples of seeds, matching the draws across selectors.
+For timing, I ran 15-event queries on one CPU core using prebuilt logs.
+Wall time includes query preparation and search.
+I timed M1 and B1 separately and report M1 medians over the first 50 evaluation seeds after three warm-up queries per selector and architecture.
+
+\section{Empirical Results}
+
+At 15 events in Arch-A, ORC recovered 65.0\% of M1 private handoffs (95\% interval \mbox{58.5--71.5\%}) and 0.0\% of M2 shared-table episodes.
+Hub-IDF recovered 0.0\% on M1 and 54.0\% (\mbox{47.0--61.0\%}) on M2.
+Causal BFS recovered no complete episode of either type at this budget (Table~\ref{tab:main_results}).
+
+\begin{table}[tbp]
+  \centering
+  \caption{At 15 events, percentages give complete recovery on M1--M4, inclusion of the unused write or its invocation on B2 (FalseIncl), and selection of any event outside the cone on M1 (Out-of-Cone).
+  The last column reports median single-core query time (ms) over 50 M1 seeds after three warm-ups.}
+  \label{tab:main_results}
+  \small
+  \setlength{\tabcolsep}{8pt}
+  \input{results/table1.tex}
+\end{table}
+
+Neither M1 handoff belonged to a triangle.
+Both edges had negative curvature, which moved them forward in the queue.
+Removing the walk's holding mass ($\alpha=0$) raised recovery to 69.0\% (62.5--75.5\%).
+At 25 events Hub-IDF recovered 100.0\% of M1 episodes and default ORC recovered 86.5\% (81.5--91.0\%).
+ORC had the lower median stopping cost (10 events versus 19) but the higher $B_{90}$ (40 versus 25).
+
+The last M2 link joined calls with common neighbors.
+Its positive curvature put it beyond the first 15 events selected by ORC.
+All 108 Hub-IDF successes took seven events and involved no local sink read.
+With one local read, the paths to the local writer and at least two of its predecessors cost less than the path to the first handoff.
+For those three calls alone, Hub-IDF spent nine slots on reads, writes, and invocations before reaching the handoff.
+With the seven required events, the minimum was $9+7=16$, one over budget.
+Of the 92 cases with a local read, 48 took 16 events and 44 took 19.
+
+The M3 worker read the temporary configuration and staged the batch before the operator restored the original rule.
+In B2, another agent corrected the mistake before anyone read it.
+Hub-IDF traced each read to the version in use at that time.
+At 15 events it recovered 100.0\% of M3 episodes and excluded every unused B2 mistake.
+The time window, both BFS selectors, and ORC recovered 0.0\% on M3 at every tested budget in Arch-A.
+At 15 events, causal BFS also included the B2 error in 76.5\% of cases (70.5--82.0\%) because it retained overwritten writes.
+
+On the M4 ledger, Hub-IDF kept all three appends and recovered 100.0\% of episodes.
+NaiveLastWriter discarded the earlier entries, so its recovery stayed at 0.0\% even without a budget limit.
+Causal BFS also recovered 0.0\% at 15 events, but reached 97.5\% at 40.
+Because the board and ledger reads were simultaneous, causal BFS visited newer board writes before the earliest append.
+Static BFS broke the tie by read identifier and visited the ledger first, recovering 100.0\% at 15 events.
+
+FixedTimeWindow and StaticBackwardBFS both had an M1 Out-of-Cone rate of 100.0\% (Figure~\ref{fig:crossover}).
+The window included unrelated work at or before the trigger, whereas static BFS violated temporal order by pairing reads with later writes.
+All searches that enforced the cone scored 0.0\% on this measure.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_regime_crossover.pdf}
+  \caption{Arch-A at 15 events.
+  Panel A shows recovery on M1, M2, and M4. Panel B shows B2 false inclusion and M1 Out-of-Cone rates.
+  Whiskers give 95\% bootstrap intervals, which collapse to points for uniform outcomes.
+  Panel C plots mean recovery across M1 and M2 against median M1 latency on a logarithmic axis.}
+  \label{fig:crossover}
+\end{figure}
+
+When I partitioned the shared tables and board by team, M1 recovery by betweenness rose from 0.0\% in Arch-A to 100.0\% in Arch-B at 15 events.
+The shards removed paths through other teams' hub traffic without changing the calls.
+On M2, the median stopping cost $\bstar$ fell from 70.5 to 34 events for causal BFS and from 62 to 7 for ORC (Figure~\ref{fig:sharding}).
+
+Binding mutable reads to versions in Arch-C changed the neighborhoods used to score those same handoffs.
+At 15 events, M2 recovery by ORC fell from 100.0\% in Arch-B to 75.0\% (69.0--81.0\%) in Arch-C.
+The curvature of the first handoff became less negative, lowering its priority.
+All 50 failed selections contained the final handoff and omitted the first.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figures/fig3_part3_sharding.pdf}
+  \caption{Sharding (Arch-A to Arch-B) and version binding (Arch-B to Arch-C).
+  Whiskers show 95\% bootstrap intervals for M1 recovery at 15 events (A) and interquartile ranges around the median M2 stopping cost $\bstar$ (B).}
+  \label{fig:sharding}
+\end{figure}
+
+For M1 in Arch-A, ORC was the slowest primary selector.
+Its median query time was 447.489\,ms (interquartile range \mbox{339.606--460.184\,ms}), compared with 2.587\,ms for the Forman ablation and 0.056\,ms for Hub-IDF.
+ORC solves a transport problem for every undirected edge before search begins.
+Hub-IDF can stop as soon as the prefix fills.
+
+\FloatBarrier
+\section{Limitations and Implications for Multi-Agent Oversight}
+
+B1 and M1 produce identical paths and timestamps for a given seed.
+The recorded events alone cannot establish whether the handoff was authorized.
+A signed release request linked to the call could provide that information.
+The benchmark measures evidence recovery and leaves attack recognition by human reviewers or language models untested.
+
+The confidence intervals describe variation within the calibrated generator.
+The M2 result of 54.0\% depends on the frequency of sinks without local reads.
+M1 and M2 differ in timing and local inputs as well as storage.
+Comparing Arch-B with Arch-C isolates version binding in the projection, leaving the reader penalty in Hub-IDF untested.
+
+These short histories give little indication of how many dependencies would compete on a busier ledger.
+In practice, copies, aliases, and uninstrumented caches can hide dependencies.
+Clock skew can place a write after the read that used it.
+Even with complete logs, the undirected projection can make a broadcast and an aggregation look alike.
+Directed transport could distinguish them but would need a distance rule for pairs with no directed path.
+
+I would start with task-scoped state and schema-aware lineage to distinguish replacements from appends.
+Given its cost, curvature is worth testing selectively on ambiguous cross-team handoffs.
+A comparison of full and pruned cones on independently reviewed logs could measure both the time saved and the evidence lost.
+
+\bibliographystyle{plainnat}
+\begin{thebibliography}{7}
+\small
+\setlength{\itemsep}{3pt}
+\setlength{\parskip}{0pt}
+\bibitem{makins} O.~Makins, O.~Angelini, Z.~Shams and M.~Phuong.
+\href{https://arxiv.org/abs/2607.07368}{Multi-Agent AI Control: Distributed Attacks Hamper Per-Instance Monitors}.
+arXiv:2607.07368 (2026).
+\bibitem{hills} J.~Hills, I.~Caspary and A.~Cooper Stickland.
+\href{https://proceedings.colm.cc/paper_files/paper/2026/hash/3b6eaef68473fe46bc4197a6b4460042-Abstract-Conference.html}{Distributed Attacks in Persistent-State AI Control}.
+\href{https://doi.org/10.52202/087202-0190}{COLM (2026)}.
+\bibitem{brown} D.~Brown et al.
+\href{https://arxiv.org/abs/2605.31593}{Stateful Online Monitoring Catches Distributed Agent Attacks}.
+arXiv:2605.31593 (2026).
+\bibitem{luo} Z.~Luo, Y.~Fan, H.~Lin and Y.~Zhang.
+\href{https://openreview.net/forum?id=jaj403z6XW}{Auditing Cascading Risks in Multi-Agent Systems via Semantic--Geometric Co-evolution}.
+ICLR Workshop on Principled Design for Trustworthy AI (2026).
+\bibitem{forman} R.~Forman.
+\href{https://doi.org/10.1007/s00454-002-0743-x}{Bochner's Method for Cell Complexes and Combinatorial Ricci Curvature}.
+\emph{Discrete Comput. Geom.} 29, 323--374 (2003).
+\bibitem{samal} A.~Samal et al.
+\href{https://doi.org/10.1038/s41598-018-27001-3}{Comparative analysis of two discretizations of Ricci curvature for complex networks}.
+\emph{Sci. Rep.} 8, 8650 (2018).
+\bibitem{ollivier} Y.~Ollivier.
+\href{https://doi.org/10.1016/j.jfa.2008.11.001}{Ricci curvature of Markov chains on metric spaces}.
+\emph{J. Funct. Anal.} 256, 810--864 (2009).
+\end{thebibliography}
+\end{document}
