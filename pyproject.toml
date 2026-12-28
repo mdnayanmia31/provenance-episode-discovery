@@ -1,6 +1,8 @@
 [project]
 name = "provenance-episode-discovery"
-version = "0.1.0"
+version = "1.0.0"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = [
     "matplotlib>=3.11.2",

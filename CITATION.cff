@@ -2,15 +2,27 @@ cff-version: 1.2.0
 title: "Time-Stamped Provenance Graphs and Discrete Curvature for Split-Action Episode Recovery"
 message: "Please cite the technical note if you use this benchmark or its results."
 type: software
-version: "0.1.0"
+version: "1.0.0"
+date-released: "2026-12-28"
+license: MIT
 authors:
   - given-names: "Md Nayan"
     family-names: "Mia"
 repository-code: "https://github.com/mdnayanmia31/provenance-episode-discovery"
+keywords:
+  - provenance graphs
+  - multi-agent systems
+  - AI oversight
+  - discrete curvature
+  - Ollivier-Ricci curvature
+  - episode discovery
+  - graph algorithms
 abstract: >-
   This benchmark tests how often a search can trace a split action across
   agents using a limited number of events from a simulated log. The code,
-  results and figures accompany the technical note.
+  results and figures accompany the technical note. The MIT License covers
+  the software and tests. The author's technical note, experiment report,
+  recorded results and figures are licensed under CC BY 4.0.
 preferred-citation:
   type: report
   title: "Time-Stamped Provenance Graphs and Discrete Curvature for Split-Action Episode Recovery"
@@ -18,4 +30,5 @@ preferred-citation:
     - given-names: "Md Nayan"
       family-names: "Mia"
   year: 2026
-  url: "https://github.com/mdnayanmia31/provenance-episode-discovery/blob/main/paper/provenance-episode-recovery.pdf"
+  license: CC-BY-4.0
+  url: "https://github.com/mdnayanmia31/provenance-episode-discovery/blob/v1.0.0/paper/provenance-episode-recovery.pdf"
