@@ -3,6 +3,7 @@ title: "Time-Stamped Provenance Graphs and Discrete Curvature for Split-Action E
 message: "Please cite the technical note if you use this benchmark or its results."
 type: software
 version: "1.0.0"
+doi: "10.5281/zenodo.25725835"
 date-released: "2026-12-28"
 license: MIT
 authors:

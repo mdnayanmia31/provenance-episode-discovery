@@ -1,6 +1,6 @@
 # Time-Stamped Provenance Graphs and Discrete Curvature for Split-Action Episode Recovery
 
-[Technical note](paper/provenance-episode-recovery.pdf) · [LaTeX source](paper/provenance-episode-recovery.tex) · [Experiment report](docs/experiment_report.md)
+[Technical note](paper/provenance-episode-recovery.pdf) · [LaTeX source](paper/provenance-episode-recovery.tex) · [Experiment report](docs/experiment_report.md) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25725835)
 
 An operator relaxes a validation rule, and a worker uses it to stage a batch. The operator restores the rule before release. A reviewer who checks only the final setting misses the change.
 
