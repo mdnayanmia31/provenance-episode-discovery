@@ -1,23 +1,21 @@
 cff-version: 1.2.0
 title: "Time-Stamped Provenance Graphs and Discrete Curvature for Split-Action Episode Recovery"
-message: "If you use this research software or experimental materials, please cite it using the metadata from this file."
+message: "Please cite the technical note if you use this benchmark or its results."
 type: software
+version: "0.1.0"
 authors:
   - given-names: "Md Nayan"
     family-names: "Mia"
 repository-code: "https://github.com/mdnayanmia31/provenance-episode-discovery"
-url: "https://github.com/mdnayanmia31/provenance-episode-discovery"
 abstract: >-
-  Research software and experimental materials accompanying the technical note
-  "Time-Stamped Provenance Graphs and Discrete Curvature for Split-Action
-  Episode Recovery", including the synthetic provenance graph generator,
-  backward causal cone and discrete curvature selectors, saved evaluation
-  results, statistical audits, and figure generation scripts.
+  This benchmark tests how often a search can trace a split action across
+  agents using a limited number of events from a simulated log. The code,
+  results and figures accompany the technical note.
 preferred-citation:
   type: report
   title: "Time-Stamped Provenance Graphs and Discrete Curvature for Split-Action Episode Recovery"
   authors:
     - given-names: "Md Nayan"
       family-names: "Mia"
+  year: 2026
   url: "https://github.com/mdnayanmia31/provenance-episode-discovery/blob/main/paper/provenance-episode-recovery.pdf"
-  repository-code: "https://github.com/mdnayanmia31/provenance-episode-discovery"
